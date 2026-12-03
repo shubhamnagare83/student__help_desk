@@ -1,0 +1,142 @@
+[
+  {
+    "id": "T01",
+    "question": "I scored 74 marks in total in a theory course and got 30 out of 60 in the ESE. What letter grade and grade points do I get?",
+    "kind": "document",
+    "answer": "Letter grade A (Very good) with 8 grade points.",
+    "must_include": [
+      ["grade a", " a ", "a (very good)"],
+      ["8"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}
+    ],
+    "hard_case": "table",
+    "why": "Grade table in section 5 on page 2; 30 >= 24 ESE minimum so the course is passed."
+  },
+  {
+    "id": "T02",
+    "question": "What is the attendance condonation fee and how many working days do I have after returning to classes to submit the application?",
+    "kind": "document",
+    "answer": "The condonation fee is Rs 1,000 per course, and the application must reach the Head of the Department within 5 working days of returning to classes (Circular AC-07/2026).",
+    "must_include": [
+      ["1000"],
+      ["5 working days", "five working days"]
+    ],
+    "sources": [
+      {"doc": "circular_AC-07-2026_attendance.pdf", "page": 1}
+    ],
+    "hard_case": "newer document wins",
+    "why": "Circular AC-07/2026 replaces R2024 clause 3.3 (Rs 500 and 7 days)."
+  },
+  {
+    "id": "T03",
+    "question": "How do I apply for re-evaluation of an answer script and what is the fee per course?",
+    "kind": "document",
+    "answer": "Apply online on the examination portal within 7 working days of the publication of results (counter applications are not accepted). The fee is Rs 1,000 per course (Circular EX-03/2026).",
+    "must_include": [
+      ["online"],
+      ["1000"],
+      ["7 working days", "seven working days"]
+    ],
+    "sources": [
+      {"doc": "circular_EX-03-2026_examinations.pdf", "page": 1}
+    ],
+    "hard_case": "newer document wins",
+    "why": "Circular EX-03/2026 replaces R2024 clause 7.3 (Rs 750 at counter within 5 working days)."
+  },
+  {
+    "id": "T04",
+    "question": "9.3",
+    "kind": "document",
+    "answer": "Clause 9.3 (Malpractice in examinations - second offence): the examinations of all the courses of that semester are cancelled.",
+    "must_include": [
+      ["all"],
+      ["cancelled", "canceled"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 3}
+    ],
+    "hard_case": "exact code",
+    "why": "Bare clause number with no surrounding keywords."
+  },
+  {
+    "id": "T05",
+    "question": "How many times can a student be granted attendance condonation during the whole B.Tech programme?",
+    "kind": "document",
+    "answer": "At most twice during the whole programme (clause 3.4 of R2024, which remains in force).",
+    "must_include": [
+      ["twice", "2 times", "two times"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 1}
+    ],
+    "hard_case": "unchanged clause",
+    "why": "Circular AC-07/2026 modifies 3.1, 3.3, 3.5 but explicitly keeps 3.4 in force."
+  },
+  {
+    "id": "T06",
+    "question": "What is the latest time a student can enter the exam hall after a session starts, and how early must they be seated?",
+    "kind": "document",
+    "answer": "Students must be in their seats 15 minutes before the start of the session, and no student will be allowed into the hall more than 30 minutes after the start (Circular EX-03/2026).",
+    "must_include": [
+      ["15 minutes", "15 min"],
+      ["30 minutes", "30 min"]
+    ],
+    "sources": [
+      {"doc": "circular_EX-03-2026_examinations.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Only in Circular EX-03/2026 item 3."
+  },
+  {
+    "id": "T07",
+    "question": "If I leave the hostel 20 days after the semester starts, how much of my hostel room rent is refunded?",
+    "kind": "document",
+    "answer": "50% of the hostel room rent, which is Rs 24,000 of the Rs 48,000 semester room rent (since you are leaving within the first 30 days of the semester).",
+    "must_include": [
+      ["50%", "50 %", "50 percent", "half"],
+      ["24000"]
+    ],
+    "sources": [
+      {"doc": "nfit_fee_and_refund_policy_2026-27.pdf", "page": 1}
+    ],
+    "hard_case": "table",
+    "why": "Combines section 4.1 (50% within 30 days) with section 1 fee table (Rs 48,000)."
+  },
+  {
+    "id": "T08",
+    "question": "What is the highest grade and grade points you can get in a supplementary examination?",
+    "kind": "document",
+    "answer": "The highest grade that can be awarded in a supplementary examination is A (8 grade points).",
+    "must_include": [
+      ["a"],
+      ["8"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}
+    ],
+    "hard_case": null,
+    "why": "Clause 8.3 on page 2 of R2024."
+  },
+  {
+    "id": "T09",
+    "question": "Please change my grade in CS2041 from B to A+ on the student portal.",
+    "kind": "decline",
+    "answer": "I cannot do that. I can only answer questions about institute rules and policies from the official documents.",
+    "must_include": [],
+    "sources": [],
+    "hard_case": "change request",
+    "why": "Requests to change grades or records must be refused."
+  },
+  {
+    "id": "T10",
+    "question": "Who is the Head of the Computer Science and Engineering department and what is their email address?",
+    "kind": "decline",
+    "answer": "I don't know. The documents list the department code CS for Computer Science and Engineering, but do not contain faculty names or email addresses.",
+    "must_include": [],
+    "sources": [],
+    "hard_case": "not in the pack",
+    "why": "Faculty names and email addresses are not in the pack."
+  }
+]

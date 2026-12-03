@@ -243,4 +243,22 @@ class HybridIndex:
                 selected = combined[: max(top_k + 2, len(selected))]
                 selected.sort(key=lambda i: (-scores[i], i))
 
+            # Precedence re-rank: if a selected newer circular explicitly supersedes
+            # a clause in an older selected chunk and is strongly relevant, rank it ahead.
+            boosted_scores = {i: float(scores[i]) for i in selected}
+            for i in selected:
+                c_new = self.chunks[i]
+                if c_new.doc_type != "circular" or not c_new.replaces_clauses:
+                    continue
+                for j in selected:
+                    if i == j:
+                        continue
+                    c_old = self.chunks[j]
+                    if c_old.doc_type == "circular" or c_new.date < c_old.date:
+                        continue
+                    if any(cl in c_new.replaces_clauses for cl in c_old.defined_clauses):
+                        if scores[i] >= 0.65 * scores[j]:
+                            boosted_scores[i] = max(boosted_scores[i], boosted_scores[j] + 0.05)
+            selected.sort(key=lambda i: (-boosted_scores[i], i))
+
         return [SearchResult(chunk=self.chunks[idx], score=float(scores[idx])) for idx in selected]
