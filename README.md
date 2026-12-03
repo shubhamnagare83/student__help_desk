@@ -85,4 +85,11 @@ python eval/evaluate.py
 | `section` chunks + `bm25` | 27 | 100.0% | 88.2% | 40.0% |
 | **Final (`section` chunks + `hybrid`)** | **27** | **100.0%** | **94.1%** | **80.0%** |
 
-See [eval/experiments.md](eval/experiments.md) for detailed ablation notes. End-to-end `score.py` results should be recorded here after running `python eval/evaluate.py` with your `GEMINI_API_KEY` in `.env`.
+See [eval/experiments.md](eval/experiments.md) for detailed ablation notes.
+
+### End-to-End `score.py` Results (Live Gemini API)
+| Dataset | Questions | Correct (30) | Sources (10) | Decline (10) | Total (50) |
+|---|---:|---:|---:|---:|---:|
+| Baseline (`fixed` + `tfidf`) on `sample_questions.json` | 10 | 26.2 | 10.0 | 10.0 | 46.2 |
+| **Final (`section` + `hybrid`) on `sample_questions.json`** | **10** | **30.0** | **10.0** | **10.0** | **50.0** |
+| **Final (`section` + `hybrid`) on `eval/test_set.json`** | **30** | **30.0** | **10.0** | **10.0** | **50.0** |

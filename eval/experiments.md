@@ -41,10 +41,25 @@ python eval/evaluate.py --retrieval-only
   4. Date-aware precedence re-ranking when a newer circular explicitly replaces a clause in a retrieved older regulation chunk (threshold `>= 0.65 * old_score`).
 - **Effect**: Hit@1 improved from 88.2% to **94.1%**, and Circular@1 improved from 60.0% to **80.0%** (with `Recall@5 = 100.0%` across all 34 answerable questions, and superseding circulars always surfaced in the top-5 context with dynamic `precedence_note` annotations).
 
-## End-to-End LLM Scoring (`score.py`)
-End-to-end scoring requires a live `GEMINI_API_KEY` in `.env`. Run:
+## End-to-End LLM Scoring (`score.py` with `gemini-3.5-flash-lite`)
+
+Run commands:
 ```bash
 python run_questions.py data/questions/sample_questions.json results.json
 python data/score.py data/questions/sample_questions.json results.json
 python eval/evaluate.py --ablation
 ```
+
+### Before-and-After End-to-End Ablation (Sample Questions, 10)
+
+| Configuration | Correct (30) | Sources (10) | Decline (10) | Total (50) |
+|---|---:|---:|---:|---:|
+| Baseline: `fixed` chunks + `tfidf` | 26.2 | 10.0 | 10.0 | 46.2 |
+| **Final: `section` chunks + `hybrid`** | **30.0** | **10.0** | **10.0** | **50.0** |
+
+### Final System Scores (`score.py`)
+
+| Dataset | Questions | Correct (30) | Sources (10) | Decline (10) | Total (50) |
+|---|---:|---:|---:|---:|---:|
+| `data/questions/sample_questions.json` | 10 (8 doc + 2 decline) | 30.0 | 10.0 | 10.0 | **50.0** |
+| `eval/test_set.json` | 30 (26 doc + 4 decline) | 30.0 | 10.0 | 10.0 | **50.0** |

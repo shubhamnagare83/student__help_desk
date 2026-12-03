@@ -81,13 +81,14 @@ def evaluate_e2e(
 ) -> tuple[list[dict], dict[str, float]]:
     """Run full LLM QA pipeline and score with data/score.py."""
     results = []
-    for q in questions:
+    for idx, q in enumerate(questions, start=1):
         res = ask_with_config(
             q["question"],
             chunk_strategy=chunk_strategy,
             search_mode=search_mode,
             top_k=top_k,
         )
+        print(f"  [{idx}/{len(questions)}] {q['id']} dont_know={res['dont_know']}", flush=True)
         results.append(
             {
                 "id": q["id"],
@@ -139,15 +140,18 @@ def main() -> int:
         return 0
 
     if args.ablation:
-        print("\n=== End-to-End Ablation on Sample Questions (Baseline vs Final) ===")
+        print("\n=== End-to-End Ablation on Sample Questions (Baseline vs Final) ===", flush=True)
         for label, c_strat, s_mode in [configs[0], configs[-1]]:
             _, pts = evaluate_e2e(sample_qs, chunk_strategy=c_strat, search_mode=s_mode)
-            print(f"\n[{label}]")
+            print(f"\n[{label}]", flush=True)
             for k, v in pts.items():
-                print(f"  {k}: {v:.1f}")
+                print(f"  {k}: {v:.1f}", flush=True)
+        sets_to_eval = [(f"Custom Test Set ({len(test_qs)})", test_qs)]
+    else:
+        sets_to_eval = [("Sample Questions (10)", sample_qs), (f"Custom Test Set ({len(test_qs)})", test_qs)]
 
-    for name, qs in [("Sample Questions (10)", sample_qs), (f"Custom Test Set ({len(test_qs)})", test_qs)]:
-        print(f"\n=== Live End-to-End Score: {name} ===")
+    for name, qs in sets_to_eval:
+        print(f"\n=== Live End-to-End Score: {name} ===", flush=True)
         rows, points = evaluate_e2e(qs)
         for row in rows:
             print(row)

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import time
 import warnings
 from functools import lru_cache
 from pathlib import Path
@@ -19,7 +21,11 @@ warnings.filterwarnings(
 )
 
 from google import genai  # noqa: E402
+from google.genai import errors as genai_errors  # noqa: E402
 from google.genai import types  # noqa: E402
+
+logging.getLogger("google_genai").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 from helpdesk.ingest import Chunk, load_chunks  # noqa: E402
 from helpdesk.search import HybridIndex, SearchResult  # noqa: E402
@@ -28,14 +34,15 @@ ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=ENV_PATH)
 load_dotenv()
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest")
 
 SYSTEM_INSTRUCTION = """You are the official Student Help Desk assistant for Northfield Institute of Technology (NFIT).
 
 Follow these rules strictly:
 1. Answer ONLY using facts explicitly present in the provided document excerpts. Never use outside knowledge, never guess, and never invent numbers, dates, fees, or contact details.
 2. Document precedence: Excerpts include a `date` and `doc_type`. When a newer circular (`doc_type: circular`) modifies or replaces a clause from older regulations or policy, the newer circular ALWAYS wins. Do NOT present superseded numbers as the current rule. Clauses not replaced by a circular remain in force.
-3. Calculations: When a rule defines a percentage, per-day fee (with any cap), or formula (such as CGPA-to-percentage), compute the exact result from the numbers in the excerpts and state the final calculated value clearly in plain words.
+3. Calculations: Whenever a rule specifies a percentage, rate, per-day fee (with any cap), or formula (such as CGPA-to-percentage) AND a base amount or fee appears anywhere in the retrieved excerpts (such as a fee table), ALWAYS compute and state BOTH the percentage/rate AND the exact final calculated amount/number clearly in plain words.
 4. When to say "I don't know" (`dont_know: true`):
    - The excerpts do not contain the requested information (e.g., phone numbers, emails, office locations, or rules not in the documents).
    - The question asks to predict, guarantee, or decide an individual student's outcome (e.g., whether condonation, leave, or an exception will be approved). Set `dont_know: true`, explain that you cannot know or decide individual outcomes, and you may briefly summarize the applicable general eligibility rules from the excerpts if helpful.
@@ -112,6 +119,7 @@ def _format_context(results: list[SearchResult]) -> str:
     return "\n\n---\n\n".join(blocks)
 
 
+@lru_cache(maxsize=1)
 def _get_client() -> genai.Client:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -119,6 +127,39 @@ def _get_client() -> genai.Client:
             "GEMINI_API_KEY is not set. Add it to your .env file (see .env.example)."
         )
     return genai.Client(api_key=api_key)
+
+
+def _generate_with_retry(
+    client: genai.Client,
+    user_prompt: str,
+    primary_model: str,
+) -> Any:
+    """Call Gemini with short retries and model fallback on transient 503/429 errors."""
+    candidates = [primary_model] + [m for m in FALLBACK_MODELS if m != primary_model]
+    last_exc: Exception | None = None
+
+    for model_name in candidates:
+        try:
+            return client.models.generate_content(
+                model=model_name,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTION,
+                    temperature=0.0,
+                    response_mime_type="application/json",
+                    response_schema=HelpDeskResponse,
+                ),
+            )
+        except genai_errors.APIError as exc:
+            last_exc = exc
+            status = getattr(exc, "code", None)
+            if status in (404, 429, 500, 503, 504):
+                time.sleep(1.0)
+                continue
+            raise
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError("No Gemini model candidates available.")
 
 
 def _sanitize_sources(
@@ -187,17 +228,7 @@ def ask_with_config(
 
     client = _get_client()
     chosen_model = model or os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
-
-    response = client.models.generate_content(
-        model=chosen_model,
-        contents=user_prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
-            temperature=0.0,
-            response_mime_type="application/json",
-            response_schema=HelpDeskResponse,
-        ),
-    )
+    response = _generate_with_retry(client, user_prompt, chosen_model)
 
     parsed: HelpDeskResponse | None = getattr(response, "parsed", None)
     if parsed is None:
