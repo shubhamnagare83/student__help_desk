@@ -16,7 +16,11 @@ def main() -> int:
     args = parser.parse_args()
 
     question = " ".join(args.question).strip()
-    result = ask(question)
+    try:
+        result = ask(question)
+    except RuntimeError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))

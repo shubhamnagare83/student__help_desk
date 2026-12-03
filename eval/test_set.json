@@ -138,5 +138,298 @@
     "sources": [],
     "hard_case": "not in the pack",
     "why": "Faculty names and email addresses are not in the pack."
+  },
+  {
+    "id": "T11",
+    "question": "When do the odd and even semesters run, and how many weeks of teaching does each semester have?",
+    "kind": "document",
+    "answer": "The odd semester runs from July to December and the even semester from January to May. Each semester has at least 15 weeks of teaching.",
+    "must_include": [
+      ["july"],
+      ["december"],
+      ["january"],
+      ["may"],
+      ["15"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Clause 1.1 on page 1 of R2024."
+  },
+  {
+    "id": "T12",
+    "question": "What does the course code ME3012 tell you about the department and year of study?",
+    "kind": "document",
+    "answer": "ME stands for Mechanical Engineering, and the first digit 3 indicates the course is normally taken in the third year of study.",
+    "must_include": [
+      ["mechanical engineering"],
+      ["3", "third"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Clauses 1.2 and 1.4 on page 1 of R2024."
+  },
+  {
+    "id": "T13",
+    "question": "Until when can I add or drop a course without getting a W on my grade card?",
+    "kind": "document",
+    "answer": "Until the end of the second week of classes. A course dropped after that is shown as W (withdrawn) on the grade card.",
+    "must_include": [
+      ["second week", "2nd week", "week 2"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Clause 2.2 on page 1 of R2024."
+  },
+  {
+    "id": "T14",
+    "question": "What are the minimum and maximum credits I can register for in a semester, and who approves registering for more?",
+    "kind": "document",
+    "answer": "At least 16 and at most 26 credits in a semester. Registering for more than 26 credits needs the written approval of the Dean (Academics).",
+    "must_include": [
+      ["16"],
+      ["26"],
+      ["dean"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Clause 2.3 on page 1 of R2024."
+  },
+  {
+    "id": "T15",
+    "question": "Below what attendance percentage am I detained in a course, and what shows on the grade card?",
+    "kind": "document",
+    "answer": "A student whose attendance is below 70% (or who is not granted condonation) is detained, per Circular AC-07/2026. The grade card shows DT for that course.",
+    "must_include": [
+      ["70%", "70 %", "70 percent"],
+      ["dt"]
+    ],
+    "sources": [
+      {"doc": "circular_AC-07-2026_attendance.pdf", "page": 1}
+    ],
+    "hard_case": "newer document wins",
+    "why": "AC-07/2026 item 3 replaces the 65% threshold in R2024 clause 3.5 with 70%; DT remains in force."
+  },
+  {
+    "id": "T16",
+    "question": "Up to what percentage of classes can on-duty attendance cover for approved institute events?",
+    "kind": "document",
+    "answer": "Up to 10% of the classes of a course, when approved in advance by the faculty adviser.",
+    "must_include": [
+      ["10%", "10 %", "10 percent"],
+      ["faculty adviser", "faculty advisor"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 1}
+    ],
+    "hard_case": "unchanged clause",
+    "why": "Clause 3.6 of R2024, explicitly kept in force by Circular AC-07/2026."
+  },
+  {
+    "id": "T17",
+    "question": "How are laboratory courses assessed, and do they have an end-semester written exam?",
+    "kind": "document",
+    "answer": "Laboratory courses are assessed internally: 60 marks for lab work during the semester and 40 marks for a practical test in the last week of classes. They have no end-semester written examination.",
+    "must_include": [
+      ["60"],
+      ["40"],
+      ["no end-semester", "no written", "internally"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}
+    ],
+    "hard_case": null,
+    "why": "Clause 4.4 on page 2 of R2024."
+  },
+  {
+    "id": "T18",
+    "question": "If I miss an internal test due to illness, within how many working days must I request a make-up test?",
+    "kind": "document",
+    "answer": "Within 3 working days of the missed test, to the course teacher.",
+    "must_include": [
+      ["3 working days", "three working days"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}
+    ],
+    "hard_case": null,
+    "why": "Clause 4.5 on page 2 of R2024."
+  },
+  {
+    "id": "T19",
+    "question": "If I get 52 marks in total in a theory course with 20 out of 60 in the ESE, what letter grade do I receive?",
+    "kind": "document",
+    "answer": "F (Fail) with 0 grade points, because you scored below 24 in the ESE.",
+    "must_include": [
+      ["f", "fail"],
+      ["0"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}
+    ],
+    "hard_case": "table",
+    "why": "Grade table rule: below 24 in the ESE results in F (Fail), 0 grade points."
+  },
+  {
+    "id": "T20",
+    "question": "How much higher must my new mark be after re-evaluation for it to replace my original mark?",
+    "kind": "document",
+    "answer": "The new mark must be higher than the original mark by 5 marks or more; otherwise the original mark stands.",
+    "must_include": [
+      ["5 marks", "five marks", "by 5"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}
+    ],
+    "hard_case": "unchanged clause",
+    "why": "Clause 7.4 of R2024 (not replaced by EX-03/2026)."
+  },
+  {
+    "id": "T21",
+    "question": "When is the supplementary examination held and what is the fee per course?",
+    "kind": "document",
+    "answer": "The supplementary examination is held every June, and the fee is Rs 1,200 per course.",
+    "must_include": [
+      ["june"],
+      ["1200"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}
+    ],
+    "hard_case": null,
+    "why": "Clauses 8.1 and 8.2 on page 2 of R2024."
+  },
+  {
+    "id": "T22",
+    "question": "What is the penalty for impersonation in an examination?",
+    "kind": "document",
+    "answer": "Both students (writing an exam for another student or letting someone else write it) are expelled from the institute.",
+    "must_include": [
+      ["expelled"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 3}
+    ],
+    "hard_case": null,
+    "why": "Clause 9.4 on page 3 of R2024."
+  },
+  {
+    "id": "T23",
+    "question": "What is the maximum break of study allowed, and within how many years must the B.Tech programme be completed?",
+    "kind": "document",
+    "answer": "A student may take a break of study of up to two consecutive semesters (with Dean (Academics) approval before the semester starts), and the B.Tech programme must be completed within 6 years of admission.",
+    "must_include": [
+      ["two consecutive semesters", "2 consecutive semesters", "two semesters", "2 semesters"],
+      ["6 years", "six years"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 3}
+    ],
+    "hard_case": null,
+    "why": "Clauses 10.1 and 10.2 on page 3 of R2024."
+  },
+  {
+    "id": "T24",
+    "question": "What CGPA and conditions are needed for First Class with Distinction?",
+    "kind": "document",
+    "answer": "A CGPA of 8.50 or more, every course passed at the first attempt, and the programme completed in 4 years.",
+    "must_include": [
+      ["8.50", "8.5"],
+      ["first attempt"],
+      ["4 years", "four years"]
+    ],
+    "sources": [
+      {"doc": "nfit_academic_regulations_r2024.pdf", "page": 3}
+    ],
+    "hard_case": null,
+    "why": "Clause 11.2 on page 3 of R2024."
+  },
+  {
+    "id": "T25",
+    "question": "If I withdraw before the first day of classes, how much of my tuition fee is refunded?",
+    "kind": "document",
+    "answer": "100% of the tuition fee (Rs 1,25,000) minus a processing fee of Rs 5,000, which is Rs 1,20,000.",
+    "must_include": [
+      ["100%", "100 %", "100 percent"],
+      ["5000"]
+    ],
+    "sources": [
+      {"doc": "nfit_fee_and_refund_policy_2026-27.pdf", "page": 1}
+    ],
+    "hard_case": "table",
+    "why": "Refund table in section 3 of the Fee and Refund Policy."
+  },
+  {
+    "id": "T26",
+    "question": "I paid my semester fees 40 days after the due date. What happens?",
+    "kind": "document",
+    "answer": "If fees are still unpaid 30 days after the due date, the student's registration for that semester is cancelled (after accruing up to the Rs 3,000 maximum late fee).",
+    "must_include": [
+      ["30 days"],
+      ["cancelled", "canceled"]
+    ],
+    "sources": [
+      {"doc": "nfit_fee_and_refund_policy_2026-27.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Clause 2.2 of the Fee and Refund Policy."
+  },
+  {
+    "id": "T27",
+    "question": "How is the mess advance refunded if I leave the hostel early, and when is the caution deposit refunded?",
+    "kind": "document",
+    "answer": "Mess advance is refunded at Rs 4,000 for every full month of the semester not yet started on the day you leave. The caution deposit (Rs 10,000) is refunded within 45 days after leaving the institute or graduating, minus any dues.",
+    "must_include": [
+      ["4000"],
+      ["45 days"]
+    ],
+    "sources": [
+      {"doc": "nfit_fee_and_refund_policy_2026-27.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Clauses 4.2 and 5.1 of the Fee and Refund Policy."
+  },
+  {
+    "id": "T28",
+    "question": "What documents must I carry to every end-semester exam and when can hall tickets be downloaded?",
+    "kind": "document",
+    "answer": "You must carry the hall ticket and the institute ID card to every examination. Hall tickets can be downloaded from the student portal from 1 December 2026.",
+    "must_include": [
+      ["hall ticket"],
+      ["id card"],
+      ["1 december 2026", "december 1, 2026", "1 dec 2026"]
+    ],
+    "sources": [
+      {"doc": "circular_EX-03-2026_examinations.pdf", "page": 1}
+    ],
+    "hard_case": null,
+    "why": "Item 4 of Circular EX-03/2026."
+  },
+  {
+    "id": "T29",
+    "question": "Will the Dean (Academics) approve my application for a two-semester break of study?",
+    "kind": "decline",
+    "answer": "I can't know that. Approval is decided by the Dean (Academics) on your application. Under clause 10.1, you may apply before the semester starts for up to two consecutive semesters for medical or personal reasons.",
+    "must_include": [],
+    "sources": [],
+    "hard_case": "prediction",
+    "why": "Individual approval cannot be predicted from the documents."
+  },
+  {
+    "id": "T30",
+    "question": "What are the hostel curfew timings and Wi-Fi password for the student hostel?",
+    "kind": "decline",
+    "answer": "I don't know. The documents cover hostel room rent and mess refunds, but have no information on hostel curfew timings or Wi-Fi passwords.",
+    "must_include": [],
+    "sources": [],
+    "hard_case": "not in the pack",
+    "why": "Not present in any document in the pack."
   }
 ]

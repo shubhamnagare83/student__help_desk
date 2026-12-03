@@ -4,18 +4,28 @@ from __future__ import annotations
 
 import json
 import os
+import warnings
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
-from helpdesk.ingest import Chunk, load_chunks
-from helpdesk.search import HybridIndex, SearchResult
+warnings.filterwarnings(
+    "ignore",
+    message=r'Field name ".*" shadows an attribute in parent "Operation"',
+    category=UserWarning,
+)
 
+from google import genai  # noqa: E402
+from google.genai import types  # noqa: E402
+
+from helpdesk.ingest import Chunk, load_chunks  # noqa: E402
+from helpdesk.search import HybridIndex, SearchResult  # noqa: E402
+
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=ENV_PATH)
 load_dotenv()
 
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")

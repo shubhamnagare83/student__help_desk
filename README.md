@@ -22,7 +22,7 @@ A terminal-based, document-grounded AI Student Help Desk for **Northfield Instit
 │   ├── search.py           # BM25 + TF-IDF + exact clause + precedence retrieval
 │   └── pipeline.py         # ask(question) entry point using Gemini structured output
 ├── eval/
-│   ├── test_set.json       # 10 custom evaluation questions (8 document + 2 decline)
+│   ├── test_set.json       # 30 custom evaluation questions (26 document + 4 decline)
 │   ├── evaluate.py         # Retrieval ablation + live score.py evaluation runner
 │   └── experiments.md      # Before-and-after experiment notes and scores
 └── data/                   # Unzipped campus_capstone_pack (gitignored, never committed)
@@ -77,12 +77,12 @@ python eval/evaluate.py
 
 ## Measured Scores
 
-### Retrieval Ablation (16 answerable questions across `sample_questions.json` + `eval/test_set.json`)
+### Retrieval Ablation (34 answerable questions across `sample_questions.json` + `eval/test_set.json`)
 | Configuration | Chunks | Recall@5 | Hit@1 | Circular@1 |
 |---|---:|---:|---:|---:|
-| Baseline (`fixed` chunks + `tfidf`) | 37 | 100.0% | 81.2% | 50.0% |
-| `section` chunks + `tfidf` | 27 | 100.0% | 87.5% | 75.0% |
-| `section` chunks + `bm25` | 27 | 100.0% | 87.5% | 50.0% |
-| **Final (`section` chunks + `hybrid`)** | **27** | **100.0%** | **100.0%** | **100.0%** |
+| Baseline (`fixed` chunks + `tfidf`) | 37 | 100.0% | 85.3% | 40.0% |
+| `section` chunks + `tfidf` | 27 | 100.0% | 88.2% | 60.0% |
+| `section` chunks + `bm25` | 27 | 100.0% | 88.2% | 40.0% |
+| **Final (`section` chunks + `hybrid`)** | **27** | **100.0%** | **94.1%** | **80.0%** |
 
 See [eval/experiments.md](eval/experiments.md) for detailed ablation notes. End-to-end `score.py` results should be recorded here after running `python eval/evaluate.py` with your `GEMINI_API_KEY` in `.env`.

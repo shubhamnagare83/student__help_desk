@@ -119,7 +119,8 @@ def main() -> int:
         ("Final (section/table chunks + Hybrid)", "section", "hybrid"),
     ]
 
-    print("=== Retrieval Ablation (All 16 Answerable Questions: Sample + Test) ===")
+    n_answerable = sum(1 for q in combined_qs if q["kind"] != "decline")
+    print(f"=== Retrieval Ablation (All {n_answerable} Answerable Questions: Sample + Test) ===")
     for label, c_strat, s_mode in configs:
         metrics = evaluate_retrieval(combined_qs, chunk_strategy=c_strat, search_mode=s_mode)
         print(
@@ -145,7 +146,7 @@ def main() -> int:
             for k, v in pts.items():
                 print(f"  {k}: {v:.1f}")
 
-    for name, qs in [("Sample Questions (10)", sample_qs), ("Custom Test Set (10)", test_qs)]:
+    for name, qs in [("Sample Questions (10)", sample_qs), (f"Custom Test Set ({len(test_qs)})", test_qs)]:
         print(f"\n=== Live End-to-End Score: {name} ===")
         rows, points = evaluate_e2e(qs)
         for row in rows:

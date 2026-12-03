@@ -43,7 +43,11 @@ def main() -> int:
 
     questions_path = Path(sys.argv[1])
     results_path = Path(sys.argv[2])
-    run_batch(questions_path, results_path)
+    try:
+        run_batch(questions_path, results_path)
+    except RuntimeError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

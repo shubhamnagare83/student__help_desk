@@ -1,12 +1,12 @@
 # Retrieval and Pipeline Experiments
 
 ## Overview
-We evaluated changes across all 16 answerable questions combined from `data/questions/sample_questions.json` (8 answerable + 2 decline) and `eval/test_set.json` (8 answerable + 2 decline).
+We evaluated changes across all 34 answerable questions combined from `data/questions/sample_questions.json` (8 answerable + 2 decline) and `eval/test_set.json` (26 answerable + 4 decline, 30 questions total).
 
 Metrics measured:
 - **Recall@5**: Fraction of answerable questions where the expected `(doc, page)` appears in the top-5 retrieved chunks.
 - **Hit@1**: Fraction of answerable questions where the rank-1 retrieved chunk matches the expected `(doc, page)`.
-- **Circular@1**: Fraction of `"newer document wins"` questions (`S02`, `S03`, `T02`, `T03`) where the superseding circular ranks above the older regulation clause at rank 1.
+- **Circular@1**: Fraction of `"newer document wins"` questions (`S02`, `S03`, `T02`, `T03`, `T15`) where the superseding circular ranks above the older regulation clause at rank 1.
 
 ## Measured Retrieval Ablation Results
 
@@ -17,17 +17,17 @@ python eval/evaluate.py --retrieval-only
 
 | Configuration | Chunks | Recall@5 | Hit@1 | Circular@1 | Kept? |
 |---|---:|---:|---:|---:|---|
-| Baseline: Fixed chunks (450 chars, 80 overlap) + TF-IDF | 37 | 100.0% | 81.2% | 50.0% | Baseline |
-| Change 1: Clause & Table-Aware Section Chunks + TF-IDF | 27 | 100.0% | 87.5% | 75.0% | Yes |
-| Change 2a: Clause & Table-Aware Section Chunks + BM25 | 27 | 100.0% | 87.5% | 50.0% | Combined in Hybrid |
-| Change 2b: Clause & Table-Aware Section Chunks + Hybrid (BM25 + TF-IDF + Exact Clause + Precedence Re-rank) | 27 | 100.0% | 100.0% | 100.0% | **Yes (Final)** |
+| Baseline: Fixed chunks (450 chars, 80 overlap) + TF-IDF | 37 | 100.0% | 85.3% | 40.0% | Baseline |
+| Change 1: Clause & Table-Aware Section Chunks + TF-IDF | 27 | 100.0% | 88.2% | 60.0% | Yes |
+| Change 2a: Clause & Table-Aware Section Chunks + BM25 | 27 | 100.0% | 88.2% | 40.0% | Combined in Hybrid |
+| Change 2b: Clause & Table-Aware Section Chunks + Hybrid (BM25 + TF-IDF + Exact Clause + Precedence Re-rank) | 27 | 100.0% | 94.1% | 80.0% | **Yes (Final)** |
 
 ## What Changed and Why It Helped
 
 ### 1. Clause- and Table-Aware Section Chunking (`fixed` -> `section`)
 - **Problem with baseline**: Fixed-width character slicing split PDF tables across boundaries and separated clause numbers from their section titles, reducing Hit@1 to 81.2% and splitting multi-row refund/grade tables.
 - **Change**: `helpdesk/ingest.py` uses `pdfplumber` table detection (`find_tables()`) to extract each table as a whole Markdown table in exact vertical reading order, groups clauses by section heading, attaches document metadata (`doc`, `page`, `date`, `doc_type`), and parses `defined_clauses` and `replaces_clauses`.
-- **Effect**: Reduced index size from 37 to 27 cohesive chunks, kept all 3 tables 100% intact, and raised Hit@1 from 81.2% to 87.5% (and Circular@1 from 50.0% to 75.0%).
+- **Effect**: Reduced index size from 37 to 27 cohesive chunks, kept all 3 tables 100% intact, and raised Hit@1 from 85.3% to 88.2% (and Circular@1 from 40.0% to 60.0%).
 
 ### 2. Hybrid Search + Exact Clause Boost + Precedence Re-ranking (`tfidf` -> `hybrid`)
 - **Problem with TF-IDF alone**:
@@ -39,7 +39,7 @@ python eval/evaluate.py --retrieval-only
   2. Context-aware clause boosts (strong boost for explicit `"clause X.Y"` or short bare code queries like `"9.3"`, minimal boost for prose decimals like `"CGPA is 8.2"`).
   3. Same-document `"see section N"` cross-link expansion (linking Section 1 fee amounts with Section 3/4/5 refund rules).
   4. Date-aware precedence re-ranking when a newer circular explicitly replaces a clause in a retrieved older regulation chunk (threshold `>= 0.65 * old_score`).
-- **Effect**: Hit@1 improved from 87.5% to **100.0%**, and Circular@1 improved from 75.0% to **100.0%**.
+- **Effect**: Hit@1 improved from 88.2% to **94.1%**, and Circular@1 improved from 60.0% to **80.0%** (with `Recall@5 = 100.0%` across all 34 answerable questions, and superseding circulars always surfaced in the top-5 context with dynamic `precedence_note` annotations).
 
 ## End-to-End LLM Scoring (`score.py`)
 End-to-end scoring requires a live `GEMINI_API_KEY` in `.env`. Run:
