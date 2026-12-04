@@ -4,5 +4,5 @@ data/
 __pycache__/
 *.py[cod]
 *.egg-info/
-results.json
+*results*.json
 .pytest_cache/

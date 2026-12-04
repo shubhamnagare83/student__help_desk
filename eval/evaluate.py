@@ -78,6 +78,8 @@ def evaluate_e2e(
     chunk_strategy: str = "section",
     search_mode: str = "hybrid",
     top_k: int = 5,
+    provider: str | None = None,
+    model: str | None = None,
 ) -> tuple[list[dict], dict[str, float]]:
     """Run full LLM QA pipeline and score with data/score.py."""
     results = []
@@ -87,6 +89,8 @@ def evaluate_e2e(
             chunk_strategy=chunk_strategy,
             search_mode=search_mode,
             top_k=top_k,
+            provider=provider,
+            model=model,
         )
         print(f"  [{idx}/{len(questions)}] {q['id']} dont_know={res['dont_know']}", flush=True)
         results.append(
@@ -107,7 +111,9 @@ def main() -> int:
     load_dotenv()
     parser = argparse.ArgumentParser(description="Evaluate NFIT Help Desk retrieval and end-to-end accuracy.")
     parser.add_argument("--retrieval-only", action="store_true", help="Run only offline retrieval ablations.")
-    parser.add_argument("--ablation", action="store_true", help="Also run end-to-end baseline vs final ablation (uses API calls).")
+    parser.add_argument("--ablation", action="store_true", help="Also run end-to-end baseline vs final ablation (uses LLM calls).")
+    parser.add_argument("--provider", choices=["auto", "gemini", "ollama"], default=None, help="LLM provider to evaluate.")
+    parser.add_argument("--model", default=None, help="Override model name for the chosen provider.")
     args = parser.parse_args()
 
     sample_qs = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
@@ -135,15 +141,30 @@ def main() -> int:
     if args.retrieval_only:
         return 0
 
-    if not os.getenv("GEMINI_API_KEY", "").strip():
+    from helpdesk.pipeline import is_ollama_available
+
+    chosen_provider = (args.provider or os.getenv("LLM_PROVIDER", "auto")).strip().lower()
+    has_gemini_key = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    if chosen_provider == "gemini" and not has_gemini_key:
         print("\nGEMINI_API_KEY not set in .env; skipping live Gemini end-to-end scoring.")
-        print("Add GEMINI_API_KEY to .env and re-run `python eval/evaluate.py`.")
+        return 0
+    if chosen_provider == "ollama" and not is_ollama_available():
+        print("\nLocal Ollama server is not running; start Ollama and re-run.")
+        return 1
+    if chosen_provider == "auto" and not has_gemini_key and not is_ollama_available():
+        print("\nNeither GEMINI_API_KEY nor local Ollama is available; skipping live scoring.")
         return 0
 
     if args.ablation:
         print("\n=== End-to-End Ablation on Sample Questions (Baseline vs Final) ===", flush=True)
         for label, c_strat, s_mode in [configs[0], configs[-1]]:
-            _, pts = evaluate_e2e(sample_qs, chunk_strategy=c_strat, search_mode=s_mode)
+            _, pts = evaluate_e2e(
+                sample_qs,
+                chunk_strategy=c_strat,
+                search_mode=s_mode,
+                provider=args.provider,
+                model=args.model,
+            )
             print(f"\n[{label}]", flush=True)
             for k, v in pts.items():
                 print(f"  {k}: {v:.1f}", flush=True)
@@ -153,7 +174,7 @@ def main() -> int:
 
     for name, qs in sets_to_eval:
         print(f"\n=== Live End-to-End Score: {name} ===", flush=True)
-        rows, points = evaluate_e2e(qs)
+        rows, points = evaluate_e2e(qs, provider=args.provider, model=args.model)
         for row in rows:
             print(row)
         for k, v in points.items():

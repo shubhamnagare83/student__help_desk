@@ -59,7 +59,16 @@ python eval/evaluate.py --ablation
 
 ### Final System Scores (`score.py`)
 
-| Dataset | Questions | Correct (30) | Sources (10) | Decline (10) | Total (50) |
+| Provider & Dataset | Questions | Correct (30) | Sources (10) | Decline (10) | Total (50) |
 |---|---:|---:|---:|---:|---:|
-| `data/questions/sample_questions.json` | 10 (8 doc + 2 decline) | 30.0 | 10.0 | 10.0 | **50.0** |
-| `eval/test_set.json` | 30 (26 doc + 4 decline) | 30.0 | 10.0 | 10.0 | **50.0** |
+| Gemini (`gemini-3.5-flash-lite`) — `sample_questions.json` | 10 (8 doc + 2 decline) | 30.0 | 10.0 | 10.0 | **50.0** |
+| Gemini (`gemini-3.5-flash-lite`) — `eval/test_set.json` | 30 (26 doc + 4 decline) | 30.0 | 10.0 | 10.0 | **50.0** |
+| `auto` (Gemini + Ollama failover) — `sample_questions.json` | 10 (8 doc + 2 decline) | 30.0 | 10.0 | 10.0 | **50.0** |
+| Ollama offline (`llama3.2:latest`, before tuning) — `sample_questions.json` | 10 (8 doc + 2 decline) | 26.2 | 7.5 | 5.0 | 38.8 |
+| **Ollama offline (`llama3.2:latest`, tuned) — `sample_questions.json`** | **10 (8 doc + 2 decline)** | **30.0** | **10.0** | **10.0** | **50.0** |
+| **Ollama offline (`llama3.2:latest`, tuned) — `eval/test_set.json`** | **30 (26 doc + 4 decline)** | **26.5** | **9.2** | **10.0** | **45.8** |
+
+### Local Offline Ollama Tuning Notes (`38.8` → `50.0` on `sample_questions.json`)
+- **Excerpt-ID citation & circular promotion**: Having the 3B model output integer `[Excerpt N]` IDs instead of copying long PDF filenames/page numbers raised source accuracy from `7.5` to `10.0 / 10.0`.
+- **Safe Python AST math verification**: Re-evaluating inline equations in `_fix_draft_equations` + a targeted Rupee follow-up eliminated 3B arithmetic slips (`12 * 100` and `50% * Rs 1,25,000 = Rs 62,500`).
+- **Focused refusal check (`OllamaScopeCheck`) & opening-sentence refusal normalization**: Raised decline accuracy from `5.0` to `10.0 / 10.0` on both datasets without false-declining deterministic fee/refund questions.

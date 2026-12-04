@@ -6,19 +6,25 @@ import argparse
 import json
 import sys
 
-from helpdesk.pipeline import ask
+from helpdesk.pipeline import ask, ask_with_config
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ask the NFIT Campus Student Help Desk.")
     parser.add_argument("question", nargs="+", help="Question to ask the help desk.")
     parser.add_argument("--json", action="store_true", help="Print raw JSON output.")
+    parser.add_argument(
+        "--provider",
+        choices=["auto", "gemini", "ollama"],
+        default=None,
+        help="Override LLM_PROVIDER (auto, gemini, or ollama).",
+    )
     args = parser.parse_args()
 
     question = " ".join(args.question).strip()
     try:
-        result = ask(question)
-    except RuntimeError as exc:
+        result = ask_with_config(question, provider=args.provider) if args.provider else ask(question)
+    except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 

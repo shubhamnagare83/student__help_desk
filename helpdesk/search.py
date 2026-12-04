@@ -204,11 +204,13 @@ class HybridIndex:
 
         ranked_indices = np.argsort(-scores).tolist()
         selected: list[int] = []
+        top_score = float(scores[ranked_indices[0]]) if ranked_indices else 0.0
+        min_ratio = 0.35 if top_score >= 1.5 else 0.25
 
         for idx in ranked_indices:
             if len(selected) >= top_k:
                 break
-            if scores[idx] <= 0 and selected:
+            if selected and (scores[idx] <= 0 or scores[idx] < min_ratio * top_score):
                 break
             selected.append(idx)
 
@@ -227,10 +229,12 @@ class HybridIndex:
                             extra.append(rep_idx)
 
             # Follow explicit same-document cross-links (e.g. Section 1 <-> Section 3) for top 2 hits.
+            linked_boost: dict[int, float] = {}
             for idx in selected[:2]:
                 if scores[idx] < 0.50 * top_score:
                     continue
                 for linked_idx in self.cross_links.get(idx, []):
+                    linked_boost[linked_idx] = max(linked_boost.get(linked_idx, 0.0), 0.75 * float(scores[idx]))
                     if linked_idx not in selected and linked_idx not in extra:
                         extra.append(linked_idx)
 
@@ -241,7 +245,7 @@ class HybridIndex:
                     if e_idx not in combined:
                         combined.append(e_idx)
                 selected = combined[: max(top_k + 2, len(selected))]
-                selected.sort(key=lambda i: (-scores[i], i))
+                selected.sort(key=lambda i: (-max(float(scores[i]), linked_boost.get(i, 0.0)), i))
 
             # Precedence re-rank: if a selected newer circular explicitly supersedes
             # a clause in an older selected chunk and is strongly relevant, rank it ahead.
