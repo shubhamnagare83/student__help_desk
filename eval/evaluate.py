@@ -103,6 +103,7 @@ def evaluate_e2e(
 
 
 def main() -> int:
+    load_dotenv(dotenv_path=ROOT / ".env")
     load_dotenv()
     parser = argparse.ArgumentParser(description="Evaluate NFIT Help Desk retrieval and end-to-end accuracy.")
     parser.add_argument("--retrieval-only", action="store_true", help="Run only offline retrieval ablations.")
